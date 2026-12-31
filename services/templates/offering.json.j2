@@ -12,7 +12,7 @@
 {#- Marketplace summary (teaser, <=200 chars) + long-form description
     (the populate script emits a one-line brief). #}
 {%- set _brief = description | default(display_name ~ ' — a ' ~ service_type ~ ' model served by ' ~ provider_display_name, true) %}
-{%- set _ctx = ' with a ' ~ details.context_length ~ '-token context window' if details.context_length else '' %}
+{%- set _ctx = ' with a ' ~ details.context_length ~ '-token context window' if details.context_length | default(none) else '' %}
 {%- set _detail = display_name ~ ' is served by ' ~ provider_display_name ~ ' over an OpenAI-compatible API' ~ _ctx ~ '. Requests are proxied through the UnitySVC gateway.' %}
 {%- set _howto = 'Reach it through the UnitySVC gateway with your own ' ~ provider_display_name ~ ' API key (the byok channel). The endpoint accepts both OpenAI Chat Completions and Anthropic Messages requests — the gateway auto-detects the dialect, translates to the upstream, and returns the response in the format you sent. See the code examples for both styles.' %}
 {#- Closing pricing paragraph. The price cell now carries "why free" itself — a
@@ -57,7 +57,7 @@
     replace it with a per-model parameter at that point, do not widen the
     guard. -#}
   "tags": {{ (["feature:func-call"] if service_type == "llm" else []) | tojson }},
-  "details": {{ dict(details or {}, input_formats=["openai", "anthropic"], output_formats=["openai_response", "anthropic_response"]) | tojson }},
+  "details": {{ (details or {}) | merge({"input_formats": ["openai", "anthropic"], "output_formats": ["openai_response", "anthropic_response"]}) | tojson }},
 {%- if payout_price %}
   "payout_price": {{ payout_price | tojson }},
 {%- endif %}
